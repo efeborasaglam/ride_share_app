@@ -30,6 +30,7 @@ import {
 } from "../../utils/format";
 import { useThemedStyles } from "../../theme";
 import { useTranslation } from "react-i18next";
+import { pathLengthKm } from "../../utils/pricing";
 
 const client = generateClient();
 
@@ -150,6 +151,7 @@ export default function TripDetails() {
             departureAt: date.toISOString(),
             seats,
             priceCents,
+            distanceKm: Math.round(pathLengthKm(routeInfo.coords) * 10) / 10,
           },
         },
       });
@@ -257,7 +259,10 @@ export default function TripDetails() {
         </View>
 
         <View style={styles.row}>
-          <Text style={styles.label}>{t("tripdetails.priceperseat")}</Text>
+          <Text style={styles.meta}>
+            Passengers who ride only <br /> part of the route pay proportionally
+            less (min. 1.00 CHF).
+          </Text>{" "}
           <View style={styles.priceBox}>
             <TextInput
               style={styles.priceInput}

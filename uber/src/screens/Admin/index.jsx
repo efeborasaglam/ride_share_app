@@ -6,6 +6,7 @@ import {
   Pressable,
   RefreshControl,
   Alert,
+  Linking,
   StyleSheet,
 } from "react-native";
 import { generateClient } from "aws-amplify/api";
@@ -20,7 +21,10 @@ import {
 import { formatDateTime, formatPrice } from "../../utils/format";
 
 const client = generateClient();
-const TABS = ["Reports", "Users", "Trips", "Requests"];
+const TABS = ["Unpaid", "Reports", "Users", "Trips", "Requests"];
+
+// Wie viele Stunden nach der Abfahrt ein unbezahlter Platz gemeldet wird
+const GRACE_HOURS = 1;
 
 const isBanned = (u) =>
   !!u.bannedUntil && new Date(u.bannedUntil).getTime() > Date.now();
@@ -28,6 +32,12 @@ const banLabel = (u) =>
   new Date(u.bannedUntil).getFullYear() >= 9000
     ? "banned permanently"
     : `banned until ${formatDateTime(u.bannedUntil)}`;
+const payLabel = (s) =>
+  s === "PAID" ? "paid" : s === "REFUNDED" ? "refunded" : "not paid";
+const ago = (ms) => {
+  const h = Math.max(0, Math.floor(ms / 3600000));
+  return h >= 48 ? `${Math.floor(h / 24)} days ago` : `${h} h ago`;
+};
 
 export default function AdminPanel() {
   const [tab, setTab] = useState("Reports");
@@ -137,6 +147,16 @@ export default function AdminPanel() {
     ]);
   };
 
+  const sendMail = (item) => {
+    const subject = encodeURIComponent("Zahlung für deine Fahrt");
+    const body = encodeURIComponent(
+      `Hallo ${item.name},\n\nfür deine Fahrt ${item.tripOriginName ?? ""} → ${item.tripDestName ?? ""} ist noch keine Zahlung eingegangen. Bitte bezahle sie so bald wie möglich in der App unter "My requests".\n\nDanke!`,
+    );
+    Linking.openURL(
+      `mailto:${item.email}?subject=${subject}&body=${body}`,
+    ).catch(() => Alert.alert("Error", "No mail app available."));
+  };
+
   const passengersByTrip = useMemo(() => {
     const map = {};
     for (const r of requests) {
@@ -146,13 +166,87 @@ export default function AdminPanel() {
     return map;
   }, [requests]);
 
+  // Angenommen, nicht bezahlt, Abfahrt + Karenzzeit vorbei
+  const unpaid = useMemo(() => {
+    const now = Date.now();
+    const tripById = {};
+    trips.forEach((t) => (tripById[t.id] = t));
+    const userById = {};
+    users.forEach((u) => (userById[u.id] = u));
+
+    const list = [];
+    for (const r of requests) {
+      if (r.status !== "ACCEPTED" || r.paymentStatus === "PAID") continue;
+      const trip = tripById[r.tripId];
+      const departure = r.departureAt ?? trip?.departureAt;
+      if (!departure) continue;
+      const dep = new Date(departure).getTime();
+      if (dep + GRACE_HOURS * 3600000 > now) continue;
+      const user = userById[r.passengerId];
+      list.push({
+        ...r,
+        trip,
+        departure,
+        sinceMs: now - dep,
+        email: user?.email ?? null,
+        name: user?.displayName ?? r.passengerName ?? r.passengerId,
+      });
+    }
+    list.sort((a, b) => b.sinceMs - a.sinceMs);
+    return list;
+  }, [requests, trips, users]);
+
   const counts = useMemo(
     () => ({
       drivers: users.filter((u) => u.role === "DRIVER").length,
       passengers: users.filter((u) => u.role === "PASSENGER").length,
       openReports: reports.filter((r) => r.status === "OPEN").length,
+      unpaid: unpaid.length,
     }),
-    [users, reports],
+    [users, reports, unpaid],
+  );
+
+  const renderUnpaid = ({ item }) => (
+    <View style={[styles.card, styles.cardOpen]}>
+      <Text style={styles.title}>{item.name} hat Ride nicht bezahlt</Text>
+      <Text style={styles.meta} numberOfLines={2}>
+        Trip: {item.tripOriginName ?? item.trip?.originName} →{" "}
+        {item.tripDestName ?? item.trip?.destName}
+      </Text>
+      <Text style={styles.meta}>
+        Departure: {formatDateTime(item.departure)} · {ago(item.sinceMs)}
+      </Text>
+      {(item.priceCents ?? item.trip?.priceCents) != null && (
+        <Text style={styles.meta}>
+          Amount:{" "}
+          {formatPrice(
+            item.priceCents ?? item.trip.priceCents,
+            item.currency ?? item.trip?.currency,
+          )}
+        </Text>
+      )}
+      {!!item.trip?.driverName && (
+        <Text style={styles.meta}>Driver: {item.trip.driverName}</Text>
+      )}
+      {item.email ? (
+        <>
+          <Text selectable style={styles.email}>
+            {item.email}
+          </Text>
+          <View style={styles.actions}>
+            <Pressable style={styles.mailBtn} onPress={() => sendMail(item)}>
+              <Text style={styles.mailBtnText}>Send e-mail</Text>
+            </Pressable>
+          </View>
+        </>
+      ) : (
+        <Text style={styles.meta}>
+          No e-mail stored yet (user id: {item.passengerId}). It is saved when
+          the user opens the app next time. Until then you can find the address
+          in Cognito by this id.
+        </Text>
+      )}
+    </View>
   );
 
   const renderReport = ({ item }) => {
@@ -214,6 +308,11 @@ export default function AdminPanel() {
   const renderUser = ({ item }) => (
     <View style={styles.card}>
       <Text style={styles.title}>{item.displayName ?? "(no name)"}</Text>
+      {!!item.email && (
+        <Text selectable style={styles.meta}>
+          {item.email}
+        </Text>
+      )}
       <Text style={styles.meta}>
         {item.role}
         {item.role === "DRIVER" && item.carSeats
@@ -260,8 +359,7 @@ export default function AdminPanel() {
         ) : (
           pax.map((p) => (
             <Text key={p.id} style={styles.meta}>
-              • {p.passengerName ?? p.passengerId} ·{" "}
-              {p.paymentStatus === "PAID" ? "paid" : "not paid"}
+              • {p.passengerName ?? p.passengerId} · {payLabel(p.paymentStatus)}
             </Text>
           ))
         )}
@@ -273,7 +371,7 @@ export default function AdminPanel() {
     <View style={styles.card}>
       <Text style={styles.title}>{item.passengerName ?? item.passengerId}</Text>
       <Text style={styles.meta}>
-        {item.status} · {item.paymentStatus === "PAID" ? "paid" : "not paid"}
+        {item.status} · {payLabel(item.paymentStatus)}
       </Text>
       <Text style={styles.meta} numberOfLines={1}>
         Pickup: {item.pickupName}
@@ -282,21 +380,32 @@ export default function AdminPanel() {
   );
 
   const data =
-    tab === "Reports"
-      ? reports
-      : tab === "Users"
-        ? users
-        : tab === "Trips"
-          ? trips
-          : requests;
+    tab === "Unpaid"
+      ? unpaid
+      : tab === "Reports"
+        ? reports
+        : tab === "Users"
+          ? users
+          : tab === "Trips"
+            ? trips
+            : requests;
   const render =
-    tab === "Reports"
-      ? renderReport
-      : tab === "Users"
-        ? renderUser
-        : tab === "Trips"
-          ? renderTrip
-          : renderRequest;
+    tab === "Unpaid"
+      ? renderUnpaid
+      : tab === "Reports"
+        ? renderReport
+        : tab === "Users"
+          ? renderUser
+          : tab === "Trips"
+            ? renderTrip
+            : renderRequest;
+
+  const badge = (t) =>
+    t === "Reports" && counts.openReports > 0
+      ? ` (${counts.openReports})`
+      : t === "Unpaid" && counts.unpaid > 0
+        ? ` (${counts.unpaid})`
+        : "";
 
   return (
     <View style={{ flex: 1, backgroundColor: "#fff" }}>
@@ -305,6 +414,7 @@ export default function AdminPanel() {
         <Text style={styles.headerSub}>
           {users.length} users ({counts.drivers} drivers, {counts.passengers}{" "}
           passengers) · {trips.length} trips · {counts.openReports} open reports
+          · {counts.unpaid} unpaid
         </Text>
       </View>
       <View style={styles.tabs}>
@@ -314,11 +424,17 @@ export default function AdminPanel() {
             onPress={() => setTab(t)}
             style={[styles.tab, tab === t && styles.tabActive]}
           >
-            <Text style={[styles.tabText, tab === t && { color: "#fff" }]}>
+            <Text
+              style={[
+                styles.tabText,
+                tab === t && { color: "#fff" },
+                t === "Unpaid" &&
+                  counts.unpaid > 0 &&
+                  tab !== t && { color: "#c62828" },
+              ]}
+            >
               {t}
-              {t === "Reports" && counts.openReports > 0
-                ? ` (${counts.openReports})`
-                : ""}
+              {badge(t)}
             </Text>
           </Pressable>
         ))}
@@ -366,6 +482,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, fontWeight: "700" },
   sub: { fontWeight: "700", marginTop: 8 },
   meta: { color: "#555", marginTop: 4 },
+  email: { marginTop: 8, fontSize: 15, fontWeight: "600", color: "#1a73e8" },
   reportText: {
     marginTop: 10,
     padding: 10,
@@ -384,6 +501,13 @@ const styles = StyleSheet.create({
   actionText: { fontWeight: "600" },
   actionDanger: { backgroundColor: "#c62828" },
   actionDangerText: { fontWeight: "600", color: "#fff" },
+  mailBtn: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    backgroundColor: "#000",
+  },
+  mailBtnText: { fontWeight: "600", color: "#fff" },
   banRow: {
     flexDirection: "row",
     alignItems: "center",

@@ -13,10 +13,13 @@ import {
 } from "react-native";
 import { generateClient } from "aws-amplify/api";
 import { createReport } from "../../graphql/operations";
+import { useTranslation } from "react-i18next";
 
 const client = generateClient();
 
 export default function ReportModal({ visible, requestId, onClose }) {
+  const { t } = useTranslation();
+
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
 
@@ -27,14 +30,20 @@ export default function ReportModal({ visible, requestId, onClose }) {
         query: createReport,
         variables: { requestId, text: text.trim() },
       });
+
       setText("");
       onClose();
-      Alert.alert("Report sent", "Thank you. Our team will review it.");
+
+      Alert.alert(
+        t("reportModal.alert.success_title"),
+        t("reportModal.alert.success_message"),
+      );
     } catch (e) {
       console.log("REPORT ERROR:", e.errors ?? e);
+
       Alert.alert(
-        "Could not send report",
-        e.errors?.[0]?.message ?? "Please try again.",
+        t("reportModal.alert.error_title"),
+        e.errors?.[0]?.message ?? t("reportModal.alert.try_again"),
       );
     } finally {
       setSending(false);
@@ -55,15 +64,13 @@ export default function ReportModal({ visible, requestId, onClose }) {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <View style={styles.sheet}>
-          <Text style={styles.title}>Report this user</Text>
-          <Text style={styles.hint}>
-            Describe what happened. Our team will review your report.
-          </Text>
+          <Text style={styles.title}>{t("reportModal.title")}</Text>{" "}
+          <Text style={styles.hint}>{t("reportModal.hint")}</Text>
           <TextInput
             style={styles.input}
             value={text}
             onChangeText={setText}
-            placeholder="What happened?"
+            placeholder={t("reportModal.placeholder")}
             multiline
             maxLength={1000}
             textAlignVertical="top"
@@ -76,11 +83,13 @@ export default function ReportModal({ visible, requestId, onClose }) {
             {sending ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text style={styles.sendText}>Send report</Text>
+              <Text style={styles.sendText}>
+                {t("reportModal.button.send")}
+              </Text>
             )}
           </Pressable>
           <Pressable onPress={onClose}>
-            <Text style={styles.cancel}>Cancel</Text>
+            <Text style={styles.cancel}>{t("reportModal.button.cancel")}</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>

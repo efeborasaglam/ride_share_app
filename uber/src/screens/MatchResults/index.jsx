@@ -24,9 +24,19 @@ import { useProfile } from "../../context/ProfileContext";
 import ProfileBadge from "../../components/ProfileBadge";
 import { useTheme, useThemedStyles } from "../../theme";
 import { useTranslation } from "react-i18next";
+import { ridePrice } from "../../utils/pricing";
 
 const client = generateClient();
 const RADIUS_OPTIONS = [5, 10, 20];
+
+function priceLine(trip, match) {
+  if (trip.priceCents == null) return "";
+  const price = ridePrice(trip.priceCents, trip.distanceKm, match.rideKm);
+  const full = formatPrice(trip.priceCents, trip.currency);
+  return price < trip.priceCents
+    ? `${formatPrice(price, trip.currency)} for your part (full route ${full})`
+    : `${full} per seat`;
+}
 
 export default function MatchResults() {
   const { t } = useTranslation();
@@ -115,7 +125,7 @@ export default function MatchResults() {
     });
   }, [mapReady, selectedId, pickup, dropoff]);
 
-  const sendRequest = async (trip) => {
+  const sendRequest = async (trip, match) => {
     setRequestingId(trip.id);
     try {
       const res = await client.graphql({
@@ -130,6 +140,7 @@ export default function MatchResults() {
             dropoffName: destinationPlace.data?.description ?? "Drop-off",
             dropoffLatitude: dropoff.latitude,
             dropoffLongitude: dropoff.longitude,
+            rideKm: Math.round(match.rideKm * 10) / 10,
           },
         },
       });
@@ -151,18 +162,14 @@ export default function MatchResults() {
     }
   };
 
-  const onRequest = (trip) => {
+  const onRequest = (trip, match) => {
+    const price = ridePrice(trip.priceCents, trip.distanceKm, match.rideKm);
     Alert.alert(
-      t("matchResults.alert.request_title"),
-      t("matchResults.alert.request_message", {
-        driver: trip.driverName ?? t("matchResults.fallback.driver"),
-      }),
+      "Request this ride?",
+      `${trip.driverName ?? "The driver"} will see your pickup location and can accept or decline.\n\nYour price: ${formatPrice(price, trip.currency)}`,
       [
-        { text: t("matchResults.button.cancel"), style: "cancel" },
-        {
-          text: t("matchResults.button.send_request"),
-          onPress: () => sendRequest(trip),
-        },
+        { text: "Cancel", style: "cancel" },
+        { text: "Send request", onPress: () => sendRequest(trip, match) },
       ],
     );
   };
@@ -256,7 +263,7 @@ export default function MatchResults() {
                 })}
               </Text>
               <Text style={styles.meta}>
-                {formatPrice(trip.priceCents, trip.currency)}{" "}
+                {priceLine(trip, match)}
                 {t("matchResults.label.per_seat")}
               </Text>
               <Text style={styles.meta}>

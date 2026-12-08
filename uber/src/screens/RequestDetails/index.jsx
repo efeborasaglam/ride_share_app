@@ -12,20 +12,20 @@ import { generateClient } from "aws-amplify/api";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { getMyTrip, respondToRequest } from "../../graphql/operations";
 import { matchTrip } from "../../utils/matching";
-import { formatDateTime } from "../../utils/format";
 import { useTheme, useThemedStyles } from "../../theme";
 import { useTranslation } from "react-i18next";
+import { formatDateTime, formatPrice, splitPrice } from "../../utils/format";
 
-const getAnsweredText = (status) => {
-  const statusKeys = {
-    ACCEPTED: "requestDetails.status.accepted",
-    DECLINED: "requestDetails.status.declined",
-    CANCELLED: "requestDetails.status.cancelled",
-    CANCELLED_BY_DRIVER: "requestDetails.status.cancelled_by_driver",
-  };
-
-  return statusKeys[status] ? t(statusKeys[status]) : status;
+const STATUS_KEYS = {
+  ACCEPTED: "requestDetails.status.accepted",
+  DECLINED: "requestDetails.status.declined",
+  CANCELLED: "requestDetails.status.cancelled",
+  CANCELLED_BY_DRIVER: "requestDetails.status.cancelled_by_driver",
 };
+
+// t kommt von außen: Hooks dürfen nur in Komponenten stehen
+const getAnsweredText = (status, t) =>
+  STATUS_KEYS[status] ? t(STATUS_KEYS[status]) : status;
 
 const client = generateClient();
 
@@ -151,7 +151,7 @@ export default function RequestDetails() {
           {match && (
             <Polyline
               coordinates={match.coords}
-              strokeColor="blue"
+              strokeColor="#115C84"
               strokeWidth={4}
             />
           )}
@@ -159,11 +159,11 @@ export default function RequestDetails() {
             coordinate={pickup}
             title={t("requestDetails.marker.pickup")}
             pinColor="green"
-          />{" "}
+          />
           <Marker
             coordinate={dropoff}
             title={t("requestDetails.marker.dropoff")}
-          />{" "}
+          />
         </MapView>
         <Pressable style={styles.back} onPress={() => navigation.goBack()}>
           <Text style={styles.backText}>{t("requestDetails.button.back")}</Text>
@@ -205,6 +205,19 @@ export default function RequestDetails() {
           </Text>
         )}
 
+        {request.priceCents != null && (
+          <Text style={styles.price}>
+            {t("requestDetails.label.price", {
+              defaultValue: "Passenger pays {{price}} · you receive {{earn}}",
+              price: formatPrice(request.priceCents, request.currency),
+              earn: formatPrice(
+                splitPrice(request.priceCents).driver,
+                request.currency,
+              ),
+            })}
+          </Text>
+        )}
+
         {request.status === "PENDING" ? (
           <View style={styles.buttons}>
             <Pressable
@@ -234,7 +247,7 @@ export default function RequestDetails() {
         ) : (
           <View>
             <Text style={styles.answered}>
-              {getAnsweredText(request.status)}
+              {getAnsweredText(request.status, t)}
             </Text>
 
             {request.status === "ACCEPTED" && (
@@ -279,6 +292,7 @@ const makeStyles = (t) =>
     name: { fontSize: 20, fontWeight: "700", color: t.text },
     meta: { color: t.muted, marginTop: 4 },
     line: { marginTop: 8, fontSize: 15, color: t.text },
+    price: { marginTop: 10, fontSize: 16, fontWeight: "700", color: t.accent },
     buttons: { flexDirection: "row", marginTop: 16 },
     decline: {
       flex: 1,

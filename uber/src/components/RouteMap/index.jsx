@@ -2,8 +2,11 @@ import React from "react";
 
 import MapView, { Marker } from "react-native-maps";
 import { MapViewRoute } from "react-native-maps-routes";
+import { useTranslation } from "react-i18next";
 
 const RouteMap = ({ origin, destination }) => {
+  const { t } = useTranslation();
+
   const apiKey = process.env.EXPO_PUBLIC_GOOGLE_KEY;
 
   // Bursa -> Kadıköy, Istanbul
@@ -35,8 +38,12 @@ const RouteMap = ({ origin, destination }) => {
         destination={destinationLoc}
         apiKey={apiKey}
       />
-      <Marker coordinate={originLoc} title={"origin"} />
-      <Marker coordinate={destinationLoc} title={"destination"} />
+      <Marker coordinate={originLoc} title={t("routeMap.marker.origin")} />
+
+      <Marker
+        coordinate={destinationLoc}
+        title={t("routeMap.marker.destination")}
+      />
     </MapView>
   );
 };

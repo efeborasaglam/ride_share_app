@@ -19,7 +19,12 @@ import {
   confirmPayment,
   refundPayment,
 } from "../../graphql/operations";
-import { formatDateTime, STATUS_COLORS, statusLabel } from "../../utils/format";
+import {
+  formatDateTime,
+  formatPrice,
+  STATUS_COLORS,
+  statusLabel,
+} from "../../utils/format";
 import ProfileBadge from "../../components/ProfileBadge";
 import ScreenHeader from "../../components/ScreenHeader";
 import { useTheme, useThemedStyles } from "../../theme";
@@ -239,6 +244,15 @@ export default function MyRequests() {
               <Text style={styles.meta}>
                 {formatDateTime(item.departureAt)}
               </Text>
+              {item.priceCents != null && (
+                <Text style={styles.price}>
+                  {t("myrequests.price", {
+                    defaultValue: "Price: {{price}}",
+                    price: formatPrice(item.priceCents, item.currency),
+                  })}
+                  {item.rideKm ? ` · ${Math.round(item.rideKm)} km` : ""}
+                </Text>
+              )}
               <Text style={styles.meta} numberOfLines={1}>
                 {item.status === "ACCEPTED"
                   ? `${t("myrequests.beatpickuppoint")}: ${item.pickupName}`
@@ -290,6 +304,9 @@ export default function MyRequests() {
                   ) : (
                     <Text style={styles.chatText}>
                       {t("myrequests.paynow")}
+                      {item.priceCents != null
+                        ? ` · ${formatPrice(item.priceCents, item.currency)}`
+                        : ""}
                     </Text>
                   )}
                 </Pressable>
@@ -333,6 +350,7 @@ const makeStyles = (t) =>
     status: { fontWeight: "700" },
     route: { marginTop: 4, fontSize: 15, color: t.text },
     meta: { color: t.muted, marginTop: 4 },
+    price: { color: t.text, marginTop: 4, fontWeight: "700" },
     good: { color: t.accent, fontWeight: "700" },
     cancel: {
       marginTop: 12,

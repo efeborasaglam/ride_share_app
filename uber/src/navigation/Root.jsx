@@ -15,6 +15,7 @@ import { checkIsAdmin } from "../utils/admin";
 import AdminPanel from "../screens/Admin";
 import { formatDateTime } from "../utils/format";
 import { useTheme } from "../theme";
+import { useTranslation } from "react-i18next";
 
 const Drawer = createDrawerNavigator();
 
@@ -28,6 +29,8 @@ function HomeSwitch() {
 }
 
 function AdminApp() {
+  const { t } = useTranslation();
+
   return (
     <View style={{ flex: 1 }}>
       <AdminPanel />
@@ -43,15 +46,20 @@ function AdminApp() {
           borderRadius: 16,
         }}
       >
-        <Text style={{ fontWeight: "600" }}>Sign out</Text>
+        <Text style={{ fontWeight: "600" }}>
+          {t("rootNavigator.button.sign_out")}
+        </Text>{" "}
       </Pressable>
     </View>
   );
 }
 
 function BannedScreen({ until, reason }) {
-  const t = useTheme();
+  const theme = useTheme();
+  const { t } = useTranslation();
+
   const permanent = new Date(until).getFullYear() >= 9000;
+
   return (
     <View
       style={{
@@ -59,7 +67,7 @@ function BannedScreen({ until, reason }) {
         justifyContent: "center",
         alignItems: "center",
         padding: 24,
-        backgroundColor: t.bg,
+        backgroundColor: theme.bg,
       }}
     >
       <Text
@@ -67,24 +75,41 @@ function BannedScreen({ until, reason }) {
           fontSize: 24,
           fontWeight: "700",
           marginBottom: 12,
-          color: t.text,
+          color: theme.text,
         }}
       >
-        Account suspended
+        {t("rootNavigator.banned.title")}
       </Text>
-      <Text style={{ fontSize: 16, textAlign: "center", color: t.muted }}>
+
+      <Text style={{ fontSize: 16, textAlign: "center", color: theme.muted }}>
         {permanent
-          ? "Your account has been suspended permanently."
-          : `Your account is suspended until ${formatDateTime(until)}.`}
+          ? t("rootNavigator.banned.permanent")
+          : t("rootNavigator.banned.until", {
+              date: formatDateTime(until),
+            })}
       </Text>
+
       {!!reason && (
-        <Text style={{ marginTop: 8, color: t.muted, textAlign: "center" }}>
+        <Text
+          style={{
+            marginTop: 8,
+            color: theme.muted,
+            textAlign: "center",
+          }}
+        >
           {reason}
         </Text>
       )}
+
       <Pressable onPress={() => signOut()} style={{ marginTop: 24 }}>
-        <Text style={{ color: t.primary, fontSize: 16, fontWeight: "600" }}>
-          Sign out
+        <Text
+          style={{
+            color: theme.primary,
+            fontSize: 16,
+            fontWeight: "600",
+          }}
+        >
+          {t("rootNavigator.button.sign_out")}
         </Text>
       </Pressable>
     </View>
@@ -92,27 +117,28 @@ function BannedScreen({ until, reason }) {
 }
 
 function SignedInApp() {
-  const t = useTheme();
+  const { t } = useTranslation();
+  const s = useTheme();
   const { profile, loading, error, reload, setupRole } = useProfile();
 
   const navTheme = {
     ...DefaultTheme,
     colors: {
       ...DefaultTheme.colors,
-      primary: t.primary,
-      background: t.bg,
-      card: t.headerBg,
-      text: t.text,
-      border: t.border,
+      primary: s.primary,
+      background: s.bg,
+      card: s.headerBg,
+      text: s.text,
+      border: s.border,
     },
   };
 
   if (loading) {
     return (
       <View
-        style={{ flex: 1, justifyContent: "center", backgroundColor: t.bg }}
+        style={{ flex: 1, justifyContent: "center", backgroundColor: s.bg }}
       >
-        <ActivityIndicator size="large" color={t.primary} />
+        <ActivityIndicator size="large" color={s.primary} />
       </View>
     );
   }
@@ -125,19 +151,24 @@ function SignedInApp() {
           justifyContent: "center",
           alignItems: "center",
           padding: 24,
-          backgroundColor: t.bg,
+          backgroundColor: s.bg,
         }}
       >
-        <Text style={{ fontSize: 16, marginBottom: 16, color: t.text }}>
+        <Text style={{ fontSize: 16, marginBottom: 16, color: s.text }}>
           {error}
         </Text>
         <Pressable onPress={reload}>
-          <Text style={{ color: t.primary, fontSize: 16, fontWeight: "600" }}>
-            Try again
+          <Text
+            style={{ color: theme.primary, fontSize: 16, fontWeight: "600" }}
+          >
+            {t("rootNavigator.button.try_again")}
           </Text>
         </Pressable>
+
         <Pressable onPress={() => signOut()} style={{ marginTop: 20 }}>
-          <Text style={{ color: t.danger, fontSize: 16 }}>Sign out</Text>
+          <Text style={{ color: theme.danger, fontSize: 16 }}>
+            {t("rootNavigator.button.sign_out")}
+          </Text>
         </Pressable>
       </View>
     );
@@ -153,7 +184,7 @@ function SignedInApp() {
 
   return (
     <>
-      <StatusBar style={t.mode === "dark" ? "light" : "dark"} />
+      <StatusBar style={s.mode === "dark" ? "light" : "dark"} />
       <NavigationContainer theme={navTheme}>
         <Drawer.Navigator
           drawerContent={(props) => <CustomDrawer {...props} />}

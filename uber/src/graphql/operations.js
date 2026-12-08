@@ -109,6 +109,7 @@ export const listActiveTrips = /* GraphQL */ `
       status
       priceCents
       currency
+      distanceKm
     }
   }
 `;
@@ -137,6 +138,8 @@ export const listMyRequests = /* GraphQL */ `
       dropoffName
       status
       createdAt
+      priceCents
+      currency
     }
   }
 `;
@@ -160,6 +163,8 @@ export const listRequestsForMyTrips = /* GraphQL */ `
       status
       createdAt
       paymentStatus
+      priceCents
+      currency
     }
   }
 `;
@@ -325,11 +330,14 @@ export const adminListUsers = /* GraphQL */ `
     adminListUsers {
       id
       displayName
+      email
       role
       carSeats
       verificationStatus
       payoutsReady
       profileVisible
+      bannedUntil
+      banReason
     }
   }
 `;
@@ -363,6 +371,11 @@ export const adminListRequests = /* GraphQL */ `
       status
       paymentStatus
       createdAt
+      departureAt
+      tripOriginName
+      tripDestName
+      priceCents
+      currency
     }
   }
 `;
