@@ -247,5 +247,20 @@
   "reportModal.alert.try_again": "Bitte versuche es erneut.",
   "screenHeader.button.back": "‹ Zurück",
   "requestDetails.label.price": "Mitfahrer zahlt {{price}} · du erhältst {{earn}}",
-  "myrequests.price": "Preis: {{price}}"
+  "myrequests.price": "Preis: {{price}}",
+  "earnings.title": "Einnahmen",
+  "earnings.total": "Insgesamt verdient",
+  "earnings.upcoming": "{{amount}} aus {{count}} bevorstehender Fahrt/Fahrten",
+  "earnings.last6": "Letzte 6 Monate",
+  "earnings.period.month": "Dieser Monat",
+  "earnings.period.last": "Letzter Monat",
+  "earnings.period.all": "Gesamt",
+  "earnings.rides": "{{count}} bezahlte Fahrt(en)",
+  "earnings.note": "Beträge nach Abzug der 20 % Plattformgebühr. Auszahlungen auf dein Bankkonto folgen dem Zeitplan von Stripe.",
+  "earnings.empty": "In diesem Zeitraum noch keine Zahlungen.",
+  "earnings.completed": "Abgeschlossen",
+  "earnings.upcomingrow": "Bevorstehend",
+  "earnings.refunded": "Zurückerstattet",
+  "earnings.refundpending": "Rückerstattung läuft",
+  "earnings.error": "Einnahmen konnten nicht geladen werden."
 }

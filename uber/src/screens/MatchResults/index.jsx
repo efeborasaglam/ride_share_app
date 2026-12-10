@@ -286,7 +286,7 @@ export default function MatchResults() {
                 disabled={
                   requestingId === trip.id || (trip.seatsLeft ?? trip.seats) < 1
                 }
-                onPress={() => onRequest(trip)}
+                onPress={() => onRequest(trip, match)}
               >
                 {requestingId === trip.id ? (
                   <ActivityIndicator color={s.onPrimary} />

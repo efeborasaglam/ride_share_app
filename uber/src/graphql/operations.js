@@ -149,6 +149,7 @@ export const listRequestsForMyTrips = /* GraphQL */ `
     listRequestsForMyTrips {
       id
       tripId
+      passengerId
       passengerName
       carType
       tripOriginName
@@ -165,6 +166,8 @@ export const listRequestsForMyTrips = /* GraphQL */ `
       paymentStatus
       priceCents
       currency
+      rideKm
+      paidAt
     }
   }
 `;
@@ -435,6 +438,22 @@ export const refundPayment = /* GraphQL */ `
       status
       paymentStatus
       refundedAt
+    }
+  }
+`;
+
+export const updateTrip = /* GraphQL */ `
+  mutation UpdateTrip($id: ID!, $input: UpdateTripInput!) {
+    updateTrip(id: $id, input: $input) {
+      id
+      originName
+      destName
+      departureAt
+      seats
+      seatsLeft
+      priceCents
+      distanceKm
+      status
     }
   }
 `;

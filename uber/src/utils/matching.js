@@ -16,7 +16,8 @@ function haversineKm(a, b) {
 const cache = new Map();
 
 function getRoute(trip) {
-  const cached = cache.get(trip.id);
+  const key = `${trip.id}:${trip.routePolyline.length}`;
+  const cached = cache.get(key);
   if (cached) return cached;
   const coords = polyline
     .decode(trip.routePolyline)
@@ -26,7 +27,7 @@ function getRoute(trip) {
     cum.push(cum[k - 1] + haversineKm(coords[k - 1], coords[k]));
   }
   const route = { coords, cum };
-  cache.set(trip.id, route);
+  cache.set(key, route);
   return route;
 }
 

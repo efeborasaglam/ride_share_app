@@ -192,13 +192,19 @@ export default function MyTrips() {
                   {t("mytrips.perseat")}
                 </Text>
               )}
-              {item.status === "ACTIVE" && info.pending > 0 && (
+              {item.status === "ACTIVE" && (
                 <Pressable
-                  onPress={() => navigation.navigate("DriverRequests")}
+                  style={styles.edit}
+                  onPress={() =>
+                    navigation.navigate("EditTrip", {
+                      trip: item,
+                      locked: info.pending + info.accepted.length > 0,
+                      acceptedCount: info.accepted.length,
+                    })
+                  }
                 >
-                  <Text style={styles.pending}>
-                    {info.pending} request{info.pending === 1 ? "" : "s"}{" "}
-                    {t("mytrips.waiting")} · {t("mytrips.review")}
+                  <Text style={styles.editText}>
+                    {t("mytrips.edit", { defaultValue: "Edit trip" })}
                   </Text>
                 </Pressable>
               )}
@@ -312,4 +318,12 @@ const makeStyles = (t) =>
     cancelText: { fontWeight: "600", color: t.danger },
     empty: { textAlign: "center", marginTop: 40, color: t.muted, padding: 24 },
     error: { color: t.danger, padding: 16 },
+    edit: {
+      marginTop: 12,
+      padding: 10,
+      borderRadius: 8,
+      backgroundColor: t.primary,
+      alignItems: "center",
+    },
+    editText: { fontWeight: "600", color: t.onPrimary },
   });

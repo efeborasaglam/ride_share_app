@@ -259,10 +259,8 @@ export default function TripDetails() {
         </View>
 
         <View style={styles.row}>
-          <Text style={styles.meta}>
-            Passengers who ride only <br /> part of the route pay proportionally
-            less (min. 1.00 CHF).
-          </Text>{" "}
+          <Text style={styles.label}>Price (full route)</Text>
+
           <View style={styles.priceBox}>
             <TextInput
               style={styles.priceInput}

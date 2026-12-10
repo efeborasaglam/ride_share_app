@@ -118,6 +118,10 @@ export default function CustomDrawer(props) {
               label={t("customdrawer.payout")}
               onPress={() => go("Payouts")}
             />
+            <Item
+              label={t("drawer.earnings", { defaultValue: "Earnings" })}
+              onPress={() => go("Earnings")}
+            />
           </>
         ) : (
           <>

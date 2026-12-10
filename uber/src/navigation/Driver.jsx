@@ -9,6 +9,8 @@ import RequestDetails from "../screens/RequestDetails";
 import Chat from "../screens/Chat";
 import Verification from "../screens/Verification";
 import Payouts from "../screens/Payout";
+import EditTrip from "../screens/EditTrip";
+import Earnings from "../screens/Earnings";
 
 const Stack = createNativeStackNavigator();
 
@@ -27,6 +29,8 @@ export default function DriverNavigator() {
       <Stack.Screen name="Chat" component={Chat} />
       <Stack.Screen name="Verification" component={Verification} />
       <Stack.Screen name="Payouts" component={Payouts} />
+      <Stack.Screen name="EditTrip" component={EditTrip} />
+      <Stack.Screen name="Earnings" component={Earnings} />
     </Stack.Navigator>
   );
 }

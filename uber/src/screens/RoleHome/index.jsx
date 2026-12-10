@@ -104,6 +104,12 @@ export default function RoleHome() {
             >
               <Text style={styles.linkText}>{t("rolehome.mytrips")}</Text>
             </Pressable>
+            <Pressable
+              style={styles.linkBtn}
+              onPress={() => navigation.navigate("Earnings")}
+            >
+              <Text style={styles.linkText}>Earnings</Text>
+            </Pressable>
           </>
         ) : (
           <>
