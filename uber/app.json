@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Ride Share Isa",
+    "name": "Rideshare",
     "slug": "uber",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -12,8 +12,14 @@
       [
         "@stripe/stripe-react-native",
         {
-          "merchantIdentifier": "merchant.com.uber.app",
+          "merchantIdentifier": "merchant.ch.rideshare.app",
           "enableGooglePay": true
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Rideshare benötigt deinen Standort, um deinen aktuellen Abholort auf der Karte anzuzeigen und Fahrten zu vermitteln."
         }
       ],
       [
@@ -34,16 +40,20 @@
         {
           "supportedLocales": ["de", "en", "it", "es", "tr"]
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "ch.rideshare.app",
+      "infoPlist": {
+        "CFBundleLocalizations": ["de", "en", "it", "es", "tr"]
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#F97127",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "config": {
@@ -52,7 +62,7 @@
         }
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.efsag.uber"
+      "package": "ch.rideshare.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -67,6 +77,7 @@
     },
     "updates": {
       "url": "https://u.expo.dev/e2989513-e385-48f9-90cb-65eb90aad98e"
-    }
+    },
+    "owner": "efsag"
   }
 }
