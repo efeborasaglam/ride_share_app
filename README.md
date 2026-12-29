@@ -19,11 +19,11 @@ Alles in [Klammern] ausfüllen und gegen die App prüfen.
 
 ### Datenschutzerklärung der App "Rideshare"
 
-Stand: [Datum]
+Stand: 29.12.2026
 
 #### 1. Verantwortlich
 
-[Name/Firma, Adresse, E-Mail]
+Efe Bora Saglam, St. Gallen 9000, efebora.saglam@hotmail.com
 
 #### 2. Welche Daten wir bearbeiten
 
